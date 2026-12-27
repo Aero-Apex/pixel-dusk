@@ -1,0 +1,637 @@
+schema = 1
+id = "pixel_dusk"
+name = "Pixel Dusk"
+version = "1.0.0"
+api = "0.2"
+description = "Pixel-art clouds, violet and gold sunsets, deep blue nights with an aurora, mirror-like water and warm lantern light."
+license = "MIT"
+post_opaque = true
+shared = ["common.wgsl"]
+
+[sky]
+file = "sky/sky.wgsl"
+files = ["palette.wgsl", "haze.wgsl", "sky/stars.wgsl"]
+clouds = false
+sun = false
+moon = false
+stars = false
+sun_path_rotation = -28.0
+reads = ["clouds", "aurora_view", "mood", "haze_map"]
+
+[material]
+file = "material.wgsl"
+files = ["haze.wgsl", "light.wgsl", "water.wgsl"]
+name = "Blocks and water"
+reads = ["dome", "haze_map"]
+
+[vertex]
+file = "vertex.wgsl"
+
+[entity]
+file = "entity.wgsl"
+files = ["haze.wgsl", "light.wgsl"]
+name = "Mobs, items and particles"
+surface = true
+hand = "scene"
+reads = ["haze_map"]
+
+[weather]
+file = "weather.wgsl"
+
+[shadow]
+resolution = 2048
+distance = 128.0
+option = "shadows"
+resolution_option = "shadow_detail"
+distance_option = "shadow_distance"
+
+[reflection]
+option = "mirror_land"
+
+[[textures]]
+id = "noise"
+file = "noise.png"
+depth = 64
+
+[[resource]]
+name = "mood"
+format = "rgba16float"
+size = [1, 1]
+keep = "view"
+
+[[resource]]
+name = "haze_map"
+format = "rgba16float"
+size = [128, 128]
+keep = "view"
+
+[[resource]]
+name = "clouds"
+format = "rgba16float"
+size = [1024, 480]
+keep = "view"
+
+[[resource]]
+name = "aurora_view"
+format = "rgba16float"
+size = [480, 270]
+keep = "view"
+
+[[resource]]
+name = "dome"
+format = "rgba16float"
+size = [384, 384]
+keep = "view"
+
+[[before_world]]
+file = "sky/mood.wgsl"
+files = ["sky/cloud_shape.wgsl"]
+name = "Mood"
+dispatch = [1, 1, 1]
+workgroup = [1, 1, 1]
+reads = ["mood_previous"]
+writes = ["mood"]
+
+[[before_world]]
+file = "sky/haze_map.wgsl"
+files = ["palette.wgsl"]
+name = "Haze colours"
+dispatch = [128, 128, 1]
+workgroup = [8, 8, 1]
+reads = ["mood"]
+writes = ["haze_map"]
+
+[[before_world]]
+file = "sky/clouds.wgsl"
+files = ["palette.wgsl", "haze.wgsl", "sky/cloud_shape.wgsl", "sky/cloud_field.wgsl"]
+name = "Pixel clouds"
+dispatch = [1024, 480, 1]
+workgroup = [8, 8, 1]
+reads = ["mood", "haze_map"]
+writes = ["clouds"]
+
+[[before_world]]
+file = "sky/aurora.wgsl"
+files = ["sky/aurora_field.wgsl"]
+name = "Aurora"
+dispatch = [480, 270, 1]
+workgroup = [8, 8, 1]
+writes = ["aurora_view"]
+
+[[before_world]]
+file = "sky/dome.wgsl"
+files = ["palette.wgsl", "haze.wgsl", "sky/cloud_shape.wgsl", "sky/cloud_field.wgsl", "sky/aurora_field.wgsl"]
+name = "Sky for reflections"
+dispatch = [384, 384, 1]
+workgroup = [8, 8, 1]
+reads = ["dome_previous", "mood", "haze_map"]
+writes = ["dome"]
+
+[[resource]]
+name = "picture"
+format = "rgba16float"
+scale = 1
+keep = "view"
+
+[[resource]]
+name = "glow2"
+format = "rgba16float"
+size = [320, 180]
+keep = "view"
+
+[[resource]]
+name = "glow3"
+format = "rgba16float"
+size = [160, 90]
+keep = "view"
+
+[[resource]]
+name = "glow4"
+format = "rgba16float"
+size = [80, 45]
+keep = "view"
+
+[[post]]
+file = "post/ao.wgsl"
+name = "Corner shading (half size)"
+output = "t_ao"
+scale = 0.5
+
+[[post]]
+file = "post/beams.wgsl"
+name = "Sunbeams (half size)"
+output = "t_beams"
+scale = 0.5
+
+[[post]]
+file = "post/air.wgsl"
+files = ["palette.wgsl", "haze.wgsl", "sky/stars.wgsl", "sky/cloud_shape.wgsl", "sky/cloud_field.wgsl"]
+name = "Clouds, air and shading"
+reads = ["clouds", "mood", "haze_map"]
+
+[[post]]
+file = "post/smooth.wgsl"
+name = "Edge smoothing"
+output = "picture"
+reads = ["picture_previous"]
+
+[[post]]
+file = "post/glow_1.wgsl"
+name = "Glow (quarter size)"
+output = "t_glow1"
+scale = 0.25
+reads = ["picture"]
+
+[[post]]
+file = "post/glow_2.wgsl"
+name = "Glow, wide"
+output = "glow2"
+
+[[post]]
+file = "post/glow_3.wgsl"
+name = "Glow, wider"
+output = "glow3"
+reads = ["glow2"]
+
+[[post]]
+file = "post/glow_4.wgsl"
+name = "Glow, widest"
+output = "glow4"
+reads = ["glow3"]
+
+[[post]]
+file = "post/final.wgsl"
+name = "Picture"
+reads = ["picture", "glow2", "glow3", "glow4"]
+
+[tonemap]
+file = "tonemap.wgsl"
+
+[frame]
+blend = "linear"
+fog = "pack"
+jitter = "smoothing"
+
+[motion]
+
+# ---------------------------------------------------------------- materials
+
+# Leaves: sway, and light shines through them.
+[[materials]]
+id = 1
+sprites = ["block/*_leaves", "block/vine", "block/*_vines", "block/*_vines_plant", "block/azalea_leaves", "block/flowering_azalea_leaves"]
+
+# Plants: bend at the top, lit from both sides.
+[[materials]]
+id = 2
+sprites = [
+    "block/short_grass", "block/tall_grass_*", "block/fern", "block/large_fern_*",
+    "block/dandelion", "block/poppy", "block/blue_orchid", "block/allium", "block/azure_bluet",
+    "block/*_tulip", "block/oxeye_daisy", "block/cornflower", "block/lily_of_the_valley",
+    "block/wither_rose", "block/torchflower", "block/pink_petals", "block/sunflower_*",
+    "block/lilac_*", "block/rose_bush_*", "block/peony_*", "block/pitcher_*",
+    "block/wheat_stage*", "block/carrots_stage*", "block/potatoes_stage*", "block/beetroots_stage*",
+    "block/sweet_berry_bush_stage*", "block/sugar_cane", "block/dead_bush", "block/short_dry_grass",
+    "block/tall_dry_grass", "block/bush", "block/firefly_bush", "block/*_sapling",
+    "block/seagrass", "block/tall_seagrass_*", "block/kelp", "block/kelp_plant",
+]
+
+# Ice: glossy.
+[[materials]]
+id = 3
+sprites = ["block/ice", "block/packed_ice", "block/blue_ice", "block/frosted_ice_*"]
+
+# ---------------------------------------------------------------- coloured block light
+
+[[lights]]
+color = [1.0, 0.62, 0.32]
+blocks = ["torch", "wall_torch", "lantern", "jack_o_lantern", "*candle", "*candle_cake", "copper_torch", "copper_wall_torch", "copper_lantern"]
+
+[[lights]]
+color = [0.35, 0.75, 1.0]
+blocks = ["soul_torch", "soul_wall_torch", "soul_lantern", "soul_fire", "soul_campfire"]
+
+[[lights]]
+color = [1.0, 0.22, 0.12]
+blocks = ["redstone_torch", "redstone_wall_torch", "redstone_lamp", "redstone_ore", "deepslate_redstone_ore"]
+
+[[lights]]
+color = [0.55, 0.95, 1.0]
+blocks = ["sea_lantern", "conduit", "beacon"]
+
+[[lights]]
+color = [0.75, 0.45, 1.0]
+blocks = ["amethyst_cluster", "large_amethyst_bud", "medium_amethyst_bud", "crying_obsidian", "respawn_anchor", "nether_portal", "end_gateway"]
+
+[[lights]]
+color = [1.0, 0.95, 0.85]
+blocks = ["end_rod", "pearlescent_froglight"]
+
+[[lights]]
+color = [0.70, 1.0, 0.45]
+blocks = ["verdant_froglight", "glow_lichen"]
+
+[[lights]]
+color = [1.0, 0.85, 0.35]
+blocks = ["ochre_froglight", "glowstone", "shroomlight"]
+
+[[lights]]
+color = [1.0, 0.42, 0.08]
+blocks = ["lava", "magma_block", "fire", "campfire"]
+
+[[lights]]
+color = [0.30, 0.95, 0.85]
+blocks = ["sculk_catalyst", "sculk_sensor", "calibrated_sculk_sensor", "warped_*"]
+
+# ---------------------------------------------------------------- settings
+
+[[pages]]
+id = "main"
+name = "Pixel Dusk"
+items = ["quality", "shadow_detail", "page:sky", "page:light", "page:water", "page:picture"]
+
+[[pages]]
+id = "sky"
+name = "Sky and Clouds"
+description = "Clouds, stars, the aurora and haze."
+items = ["cloud_pixels", "cloud_amount", "cloud_height", "cloud_thickness", "cloud_speed", "haze", "aurora", "stars"]
+
+[[pages]]
+id = "light"
+name = "Light and Shadows"
+description = "Sun, shadows, lamps and plants."
+items = ["shadows", "shadow_style", "shadow_distance", "corner_shading", "sun_strength", "sky_strength", "block_strength", "block_warmth", "cave_light", "beams", "vivid", "leaf_glow", "waving", "wet_ground", "use_pbr"]
+
+[[pages]]
+id = "water"
+name = "Water"
+description = "Reflections, ripples and foam."
+items = ["reflections", "mirror_land", "ripple", "clarity", "foam", "caustics"]
+
+[[pages]]
+id = "picture"
+name = "Picture"
+description = "Glow, colour and smoothness."
+items = ["smoothing", "sharpness", "glow", "saturation", "exposure", "vignette"]
+
+[[options]]
+id = "quality"
+name = "Quality"
+description = "How finely clouds, reflections, sunbeams and corners are worked out. Performance is the fastest."
+type = "choice"
+values = ["Performance", "Balanced", "High", "Ultra"]
+default = "High"
+
+[[options]]
+id = "shadow_detail"
+name = "Shadow Detail"
+description = "The size of the shadow map. Higher is sharper and slower."
+type = "choice"
+values = ["1024", "2048", "3072", "4096"]
+default = "2048"
+
+[[options]]
+id = "cloud_pixels"
+name = "Cloud Pixels"
+description = "How big the pixels of the clouds are."
+type = "choice"
+values = ["Fine", "Normal", "Chunky"]
+default = "Normal"
+
+[[options]]
+id = "cloud_amount"
+name = "Cloud Amount"
+description = "How much of the sky the clouds cover. 0 turns them off."
+type = "float"
+default = 0.5
+min = 0.0
+max = 1.0
+step = 0.05
+
+[[options]]
+id = "cloud_height"
+name = "Cloud Height"
+description = "Where the clouds begin, in blocks."
+type = "float"
+default = 192.0
+min = 128.0
+max = 320.0
+step = 8.0
+
+[[options]]
+id = "cloud_thickness"
+name = "Cloud Depth"
+description = "How tall the clouds grow, in blocks."
+type = "float"
+default = 58.0
+min = 30.0
+max = 110.0
+step = 4.0
+
+[[options]]
+id = "cloud_speed"
+name = "Cloud Speed"
+type = "float"
+default = 1.0
+min = 0.0
+max = 4.0
+step = 0.25
+
+[[options]]
+id = "haze"
+name = "Haze"
+description = "How soon far things fade into the sky's colour."
+type = "float"
+default = 1.0
+min = 0.0
+max = 2.5
+step = 0.1
+
+[[options]]
+id = "aurora"
+name = "Aurora"
+description = "How bright the northern lights are. 0 turns them off."
+type = "float"
+default = 1.0
+min = 0.0
+max = 2.0
+step = 0.1
+
+[[options]]
+id = "stars"
+name = "Stars"
+type = "float"
+default = 1.0
+min = 0.0
+max = 2.0
+step = 0.1
+
+[[options]]
+id = "shadows"
+name = "Shadows"
+description = "Shadows of the sun and the moon."
+type = "bool"
+default = true
+
+[[options]]
+id = "shadow_style"
+name = "Shadow Style"
+description = "Pixelated shadows follow the pixels of the blocks."
+type = "choice"
+values = ["Soft", "Pixelated"]
+default = "Soft"
+
+[[options]]
+id = "shadow_distance"
+name = "Shadow Distance"
+description = "How far from you shadows reach, in blocks."
+type = "choice"
+values = ["64", "96", "128", "192"]
+default = "128"
+
+[[options]]
+id = "corner_shading"
+name = "Corner Shading"
+description = "How dark corners and gaps get. 0 turns it off."
+type = "float"
+default = 1.0
+min = 0.0
+max = 1.6
+step = 0.1
+
+[[options]]
+id = "sun_strength"
+name = "Sunlight"
+type = "float"
+default = 1.0
+min = 0.5
+max = 1.6
+step = 0.05
+
+[[options]]
+id = "sky_strength"
+name = "Sky Light"
+description = "How bright places are that the sun doesn't reach."
+type = "float"
+default = 1.0
+min = 0.4
+max = 2.0
+step = 0.05
+
+[[options]]
+id = "block_strength"
+name = "Lamp Light"
+description = "How bright torches, lanterns and lava are."
+type = "float"
+default = 1.0
+min = 0.4
+max = 2.0
+step = 0.05
+
+[[options]]
+id = "block_warmth"
+name = "Lamp Warmth"
+description = "How orange lamp light is."
+type = "float"
+default = 0.75
+min = 0.0
+max = 1.0
+step = 0.05
+
+[[options]]
+id = "cave_light"
+name = "Cave Light"
+description = "The least light in the dark. 0 is pitch black."
+type = "float"
+default = 1.0
+min = 0.0
+max = 5.0
+step = 0.25
+
+[[options]]
+id = "beams"
+name = "Sunbeams"
+description = "Rays of light in the air. 0 turns them off."
+type = "float"
+default = 1.0
+min = 0.0
+max = 2.0
+step = 0.1
+
+[[options]]
+id = "vivid"
+name = "Fresh Greens"
+description = "How bright and warm grass and leaves are. 0 is the plain texture's colour."
+type = "float"
+default = 1.0
+min = 0.0
+max = 1.5
+step = 0.1
+
+[[options]]
+id = "leaf_glow"
+name = "Light Through Leaves"
+type = "bool"
+default = true
+
+[[options]]
+id = "waving"
+name = "Waving Plants and Water"
+type = "bool"
+default = true
+
+[[options]]
+id = "wet_ground"
+name = "Wet Ground"
+description = "Rain darkens the ground and leaves puddles."
+type = "bool"
+default = true
+
+[[options]]
+id = "use_pbr"
+name = "Resource Pack Maps"
+description = "Use the LabPBR normal and specular maps of resource packs that have them."
+type = "bool"
+default = true
+
+[[options]]
+id = "reflections"
+name = "Reflections"
+description = "Water mirrors what is on the screen. The sky is always mirrored."
+type = "bool"
+default = true
+
+[[options]]
+id = "mirror_land"
+name = "Reflect Hidden Land"
+description = "Water also mirrors land outside the view."
+type = "bool"
+default = true
+
+[[options]]
+id = "ripple"
+name = "Ripples"
+description = "How strongly the water's surface moves."
+type = "float"
+default = 1.0
+min = 0.0
+max = 2.5
+step = 0.1
+
+[[options]]
+id = "clarity"
+name = "Clear Water"
+description = "How far you can see into the water."
+type = "float"
+default = 1.0
+min = 0.4
+max = 3.0
+step = 0.1
+
+[[options]]
+id = "foam"
+name = "Foam"
+description = "Pale flecks along the shore."
+type = "bool"
+default = true
+
+[[options]]
+id = "caustics"
+name = "Light Ripples"
+description = "Lines of light on the bottom."
+type = "bool"
+default = true
+
+[[options]]
+id = "smoothing"
+name = "Edge Smoothing"
+description = "Smooths jagged edges over several frames."
+type = "bool"
+default = true
+
+[[options]]
+id = "sharpness"
+name = "Sharpness"
+type = "float"
+default = 0.5
+min = 0.0
+max = 1.2
+step = 0.1
+
+[[options]]
+id = "glow"
+name = "Glow"
+description = "The soft light round lamps and the sun."
+type = "float"
+default = 1.0
+min = 0.0
+max = 2.5
+step = 0.1
+
+[[options]]
+id = "saturation"
+name = "Colour"
+type = "float"
+default = 1.0
+min = 0.4
+max = 1.6
+step = 0.05
+
+[[options]]
+id = "exposure"
+name = "Brightness"
+type = "float"
+default = 1.0
+min = 0.6
+max = 1.6
+step = 0.05
+
+[[options]]
+id = "vignette"
+name = "Dark Rim"
+description = "How dark the corners of the picture are."
+type = "float"
+default = 0.5
+min = 0.0
+max = 1.0
+step = 0.1
