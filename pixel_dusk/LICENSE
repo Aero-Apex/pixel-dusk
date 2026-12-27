@@ -14,3 +14,13 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
 COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+--------------------------------------------------------------------------------
+Third-party pieces, each under the same MIT License terms as above:
+
+common.wgsl: hash12, hash22 and hash13 ("Hash without Sine", https://www.shadertoy.com/view/4djSRW)
+Copyright (c) 2014 David Hoskins
+
+post/smooth.wgsl: the Catmull-Rom weights in history_at (SampleTextureCatmullRom,
+https://gist.github.com/TheRealMJP/c83b8c0f46b63f3a88a5986f4fa982b1)
+Copyright (c) 2019 MJP

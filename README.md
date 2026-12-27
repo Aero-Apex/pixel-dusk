@@ -1,6 +1,6 @@
 # Pixel Dusk
 
-A shader pack for [Horizon](https://github.com/horizon-rust/horizon), written from scratch for shader API 0.2: pixel-art
+A shader pack for [Horizon](https://github.com/horizon-rust/horizon), written for shader API 0.2: pixel-art
 clouds, violet and gold sunsets, deep blue nights with an aurora, mirror-like water and warm lantern light.
 
 ![Cherry grove at sunset](pictures/cherry-grove-sunset.jpg)
@@ -28,7 +28,7 @@ All pictures were taken in the game with plain Minecraft textures: the ones at t
 ## Install
 
 1. Use Horizon nightly 2026-12-24 (ee172b7) or 2026-12-25 (0342a42).
-2. Download [`pixel_dusk-1.0.0.hshader`](https://github.com/Aero-Apex/pixel-dusk/raw/main/pixel_dusk-1.0.0.hshader).
+2. Download [`pixel_dusk-1.0.1.hshader`](https://github.com/Aero-Apex/pixel-dusk/raw/main/pixel_dusk-1.0.1.hshader).
 3. In the game, open Options > Video Settings > Shaders > Shader Packs... and click **Open Pack Folder**.
 4. Put the file there and tick **Pixel Dusk**. Its settings are listed on the left of the same page.
 
@@ -67,4 +67,7 @@ noise picture (it needs Pillow).
 
 ## Licence
 
-[MIT](LICENSE). An unofficial fan-made pack: not affiliated with or endorsed by Horizon, Mojang or Microsoft.
+[MIT](LICENSE). Includes small MIT-licensed pieces by David Hoskins ("Hash without Sine") and Matt Pettineo (Catmull-Rom
+filter weights), and a noise formula by Jorge Jimenez; the notices are in the licence file.
+
+An unofficial fan-made pack: not affiliated with or endorsed by Horizon, Mojang or Microsoft.

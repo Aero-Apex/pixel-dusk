@@ -1,12 +1,13 @@
 # Pixel Dusk
 
 A shader pack for Horizon (shader API 0.2): pixel-art clouds, violet and gold sunsets, deep blue nights with an
-aurora, mirror-like water and warm lantern light. All of its code was written from scratch for Horizon.
+aurora, mirror-like water and warm lantern light. Its code was written for Horizon; three small published helper
+formulas are credited under Licence.
 
 ## Install
 
 1. Use the Dec 24, 2026 nightly of Horizon or newer.
-2. Put `pixel_dusk-1.0.0.hshader` in the `shaderpacks` folder beside `options.txt`
+2. Put `pixel_dusk-1.0.1.hshader` in the `shaderpacks` folder beside `options.txt`
    (Options > Video Settings > Shaders > Shader Packs... > Open Pack Folder).
 3. Tick **Pixel Dusk** on the same page. Its settings are listed on the left.
 
@@ -30,4 +31,10 @@ normal and specular maps are used when the resource pack has them.
 
 ## Licence
 
-MIT
+MIT. It includes small pieces by others, with thanks:
+
+- "Hash without Sine" by David Hoskins (MIT), for random numbers
+- Catmull-Rom filter weights after Matt Pettineo's SampleTextureCatmullRom (MIT), for edge smoothing
+- Interleaved gradient noise, a formula published by Jorge Jimenez
+
+The notices are in `LICENSE`.

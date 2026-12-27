@@ -15,6 +15,7 @@ fn the_end() -> bool { return frame.dimension == 1; }
 
 // ---------------------------------------------------------------- noise and dither
 
+// hash12, hash22 and hash13 are "Hash without Sine", Copyright (c) 2014 David Hoskins, MIT License (see LICENSE).
 fn hash12(p: vec2<f32>) -> f32 {
     var q = fract(vec3<f32>(p.x, p.y, p.x) * 0.1031);
     q += dot(q, q.yzx + 33.33);
@@ -40,7 +41,7 @@ fn bayer(p: vec2<u32>) -> f32 {
     let v = ((x & 1u) << 3u) | ((y & 1u) << 2u) | ((x & 2u) << 0u) | ((y & 2u) >> 1u);
     return (f32(v) + 0.5) / 16.0;
 }
-// Interleaved gradient noise, moving over frames.
+// Interleaved gradient noise, by Jorge Jimenez, moving over frames.
 fn grain(pixel: vec2<f32>) -> f32 {
     return fract(52.9829189 * fract(dot(pixel, vec2<f32>(0.06711056, 0.00583715))) + f32(frame.frame_index % 64u) * 0.618034);
 }

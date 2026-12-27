@@ -10,7 +10,8 @@ fn from_ycc(y: vec3<f32>) -> vec3<f32> {
     let k = max(vec3<f32>(y.x + y.y - y.z, y.x + y.z, y.x - y.y - y.z), vec3<f32>(0.0));
     return k / max(1.0 - max(k.r, max(k.g, k.b)), 0.002);
 }
-// Last frame's picture, sharper than plain bilinear.
+// Last frame's picture, sharper than plain bilinear: Catmull-Rom weights after Matt Pettineo's
+// SampleTextureCatmullRom, Copyright (c) 2019 MJP, MIT License (see LICENSE).
 fn history_at(uv: vec2<f32>) -> vec3<f32> {
     let size = vec2<f32>(textureDimensions(picture_previous));
     let p = uv * size;
