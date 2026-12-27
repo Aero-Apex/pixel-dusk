@@ -3,16 +3,27 @@
 A shader pack for [Horizon](https://github.com/horizon-rust/horizon), written from scratch for shader API 0.2: pixel-art
 clouds, violet and gold sunsets, deep blue nights with an aurora, mirror-like water and warm lantern light.
 
-![Sunset](pictures/sunset.jpg)
+![Cherry grove at sunset](pictures/cherry-grove-sunset.jpg)
 
 | | |
 |---|---|
-| ![River by day](pictures/river.jpg) | ![Snowy evening](pictures/snowy-evening.jpg) |
-| ![Night](pictures/night.jpg) | ![Snowy mountains](pictures/mountains.jpg) |
+| ![Aurora over a snowy cabin](pictures/aurora-over-the-cabin.jpg) | ![Sunrise in the torii gate](pictures/sunrise-in-the-gate.jpg) |
+| ![Autumn valley](pictures/autumn-valley.jpg) | ![Savanna sunset](pictures/savanna-sunset.jpg) |
+| ![Badlands coast](pictures/badlands-coast.jpg) | ![Lightning storm](pictures/lightning-storm.jpg) |
 
-![The End](pictures/the-end.jpg)
+<details>
+<summary>More pictures</summary>
 
-All pictures were taken in the game with plain Minecraft textures.
+| | |
+|---|---|
+| ![Sunset](pictures/sunset.jpg) | ![River by day](pictures/river.jpg) |
+| ![Snowy evening](pictures/snowy-evening.jpg) | ![Night](pictures/night.jpg) |
+| ![Snowy mountains](pictures/mountains.jpg) | ![The End](pictures/the-end.jpg) |
+
+</details>
+
+All pictures were taken in the game with plain Minecraft textures: the ones at the top on Ultra quality, those under
+"More pictures" on High.
 
 ## Install
 
