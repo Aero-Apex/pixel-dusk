@@ -1,7 +1,7 @@
 schema = 1
 id = "pixel_dusk"
 name = "Pixel Dusk"
-version = "1.0.1"
+version = "1.0.2"
 api = "0.2"
 description = "Pixel-art clouds, violet and gold sunsets, deep blue nights with an aurora, mirror-like water and warm lantern light."
 license = "MIT"
