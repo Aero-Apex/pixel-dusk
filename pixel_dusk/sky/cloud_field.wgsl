@@ -40,14 +40,18 @@ fn cloud_ray(d: vec3<f32>, cell: vec2<u32>, coarse: bool) -> vec4<f32> {
         t1 = min(max(a, b), CLOUD_FAR);
     } else if lo > 0.0 || hi < 0.0 { return vec4<f32>(0.0); }
     if t1 <= t0 { return vec4<f32>(0.0); }
-    let most = select(select(select(40, 56, quality >= 1u), 84, quality >= 2u), 128, quality >= 3u) / select(1, 2, coarse);
+    let level = cloud_level();
+    let base = select(select(select(40, 56, quality >= 1u), 84, quality >= 2u), 128, quality >= 3u) / select(1, 2, coarse);
+    let most = base + i32(f32(base) * 0.6 * level);
     // Steps grow with distance: close clouds are cut finely, far ones roughly.
     let span = t1 - t0;
     // Neighbours start a little apart, or a cloud close by shows the steps as bands.
-    var t = t0 + 0.5 + select(hash12(vec2<f32>(cell) + 7.0) * 3.0, 0.0, coarse);
+    var t = t0 + 0.5 + select(hash12(vec2<f32>(cell) + 7.0) * 3.0 * (1.0 - 0.85 * level), 0.0, coarse);
     var before = t;
     var hit = -1.0;
     let fit = span / f32(most);
+    // From among the clouds every ray takes the same steps, or neighbouring rows find different clouds.
+    let grow = 4.6 / f32(most);
     for (var i = 0; i < most; i++) {
         if t > t1 { break; }
         // Clouds open up round the camera, so flying through one is a haze and not a wall.
@@ -55,7 +59,7 @@ fn cloud_ray(d: vec3<f32>, cell: vec2<u32>, coarse: bool) -> vec4<f32> {
         if v > 0.0 { hit = t; break; }
         before = t;
         // Empty air far from any cloud is crossed faster.
-        t += max(fit * 0.55, 2.0 + t * 0.012) * (1.0 + sat(-v * 3.0) * 1.6);
+        t += mix(max(fit * 0.55, 2.0 + t * 0.012), 2.0 + t * grow, level) * (1.0 + sat(-v * 3.0) * mix(1.6, 0.8, level));
     }
     if hit < 0.0 { return vec4<f32>(0.0); }
     for (var i = 0; i < 5; i++) {

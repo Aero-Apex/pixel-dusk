@@ -7,7 +7,7 @@ formulas are credited under Licence.
 ## Install
 
 1. Use the Dec 24, 2026 nightly of Horizon or newer.
-2. Put `pixel_dusk-1.0.3.hshader` in the `shaderpacks` folder beside `options.txt`
+2. Put `pixel_dusk-1.0.4.hshader` in the `shaderpacks` folder beside `options.txt`
    (Options > Video Settings > Shaders > Shader Packs... > Open Pack Folder).
 3. Tick **Pixel Dusk** on the same page. Its settings are listed on the left.
 

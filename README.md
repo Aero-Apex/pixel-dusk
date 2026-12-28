@@ -28,7 +28,7 @@ All pictures were taken in the game with plain Minecraft textures: the ones at t
 ## Install
 
 1. Use Horizon nightly 2026-12-24 (ee172b7) or 2026-12-25 (0342a42).
-2. Download [`pixel_dusk-1.0.3.hshader`](https://github.com/Aero-Apex/pixel-dusk/raw/main/pixel_dusk-1.0.3.hshader).
+2. Download [`pixel_dusk-1.0.4.hshader`](https://github.com/Aero-Apex/pixel-dusk/raw/main/pixel_dusk-1.0.4.hshader).
 3. In the game, open Options > Video Settings > Shaders > Shader Packs... and click **Open Pack Folder**.
 4. Put the file there and tick **Pixel Dusk**. Its settings are listed on the left of the same page.
 
