@@ -1,4 +1,4 @@
-// Puts corner shading, the clouds in front of mountains, and the sunbeams into the picture.
+// Puts corner shading, far shadows, the clouds in front of mountains, and the sunbeams into the picture.
 
 fn post(input: PostInput) -> vec4<f32> {
     var c = max(input.color.rgb, vec3<f32>(0.0));
@@ -9,6 +9,7 @@ fn post(input: PostInput) -> vec4<f32> {
     let dist = select(select(100000.0, length(view_position(input.uv, input.depth)), world), 0.6, hand);
     // Smooth the half-size passes without crossing the edges of things.
     var ao = 0.0;
+    var sun = 0.0;
     var beam = vec3<f32>(0.0);
     var sum = 0.0;
     var around = array<vec2<f32>, 5>(vec2<f32>(0.0, 0.0), vec2<f32>(1.4, 0.6), vec2<f32>(-1.4, -0.6), vec2<f32>(-0.6, 1.4), vec2<f32>(0.6, -1.4));
@@ -16,9 +17,12 @@ fn post(input: PostInput) -> vec4<f32> {
     for (var i = 0; i < taps; i++) {
         let uv = input.uv + around[i] / half_;
         if world {
-            let a = textureSampleLevel(t_ao, linear_sampler, uv, 0.0);
-            let w = exp(-abs(a.y - dist) / (0.05 + dist * 0.02)) + 1e-4;
+            var a = textureSampleLevel(t_ao, linear_sampler, uv, 0.0);
+            // Far things are a few pixels wide: whole texels there, and only those at the same distance, or trees get dark fringes.
+            if dist > 64.0 { a = textureLoad(t_ao, vec2<i32>(clamp(uv * half_, vec2<f32>(0.0), half_ - 1.0)), 0); }
+            let w = exp(-abs(a.y - dist) / (0.05 + min(dist * 0.02, 1.1 + dist * 0.0012))) + 1e-4;
             ao += a.x * w;
+            sun += a.z * w;
             sum += w;
         }
         beam += textureSampleLevel(t_beams, linear_sampler, uv, 0.0).rgb;
@@ -27,10 +31,19 @@ fn post(input: PostInput) -> vec4<f32> {
     if world {
         let shade = ao / sum;
         let p = view_position(input.uv, input.depth);
-        let lamp = surface_at(vec2<i32>(input.pixel)).data;
+        let face = surface_at(vec2<i32>(input.pixel));
+        let lamp = face.data;
         // Shadows in corners take a little of the sky's blue rather than turning grey.
         let dark = mix(vec3<f32>(shade), vec3<f32>(pow(shade, 1.12), shade, pow(shade, 0.90)), 0.7);
-        c *= mix(vec3<f32>(1.0), dark, (1.0 - haze_amount(p)) * (1.0 - sat(lamp * 1.5)));
+        let clear = (1.0 - haze_amount(p)) * (1.0 - sat(lamp * 1.5));
+        c *= mix(vec3<f32>(1.0), dark, clear);
+        // Shadows of far land: what is left there is the light of the sky.
+        let lit = sun / sum;
+        if lit < 0.999 && face.present {
+            let direct = sun_color() * max(dot(face.normal, frame.light_direction), 0.0);
+            let sky = ambient_color() * (0.66 + 0.34 * face.normal.y);
+            c *= mix(vec3<f32>(1.0), (sky + direct * lit) / max(sky + direct, vec3<f32>(1e-4)), clear);
+        }
         if overworld() {
             let grid = cloud_grid();
             let cell = clamp(vec2<i32>(input.uv * grid), vec2<i32>(0), vec2<i32>(grid) - 1);

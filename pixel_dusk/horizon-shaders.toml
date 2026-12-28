@@ -1,7 +1,7 @@
 schema = 1
 id = "pixel_dusk"
 name = "Pixel Dusk"
-version = "1.0.2"
+version = "1.0.3"
 api = "0.2"
 description = "Pixel-art clouds, violet and gold sunsets, deep blue nights with an aurora, mirror-like water and warm lantern light."
 license = "MIT"
@@ -153,7 +153,7 @@ keep = "view"
 
 [[post]]
 file = "post/ao.wgsl"
-name = "Corner shading (half size)"
+name = "Corner shading and far shadows (half size)"
 output = "t_ao"
 scale = 0.5
 
